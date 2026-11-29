@@ -1,0 +1,7 @@
+# compile vhdl design source files
+vhdl xil_defaultlib  \
+"../../../../MNIST_FPGA.srcs/sources_1/new/mac.vhd" \
+"../../../../MNIST_FPGA.srcs/macTest1/new/mac_tb.vhd" \
+
+# Do not sort compile order
+nosort
