@@ -9,6 +9,8 @@ entity neuron_ctrl is
         clk, reset       : in  STD_LOGIC;
         mac_bias             : in  STD_LOGIC_VECTOR(31 downto 0);
         weight_base_addr : in  STD_LOGIC_VECTOR(15 downto 0);
+        relu_result      : out STD_LOGIC_VECTOR(15 downto 0);
+        write_en         : out STD_LOGIC;
         busy             : out STD_LOGIC;
         done             : out STD_LOGIC
     );
@@ -16,13 +18,14 @@ end neuron_ctrl;
 
 architecture Behavioral of neuron_ctrl is
 
-    type state_type is (IDLE, READ, COMPUTE, LOAD_BIAS);
+    type state_type is (IDLE, READ, COMPUTE, LOAD_BIAS, ACTIVATE, WRITE_RESULT);
     signal state_reg, state_next : state_type;
 
     signal mac_opcode : STD_LOGIC;
     signal image_px : STD_LOGIC_VECTOR(0 downto 0);
     signal mac_weight : STD_LOGIC_VECTOR(7 downto 0);
     signal mac_accumulated : STD_LOGIC_VECTOR(15 downto 0);
+    signal relu_reg : STD_LOGIC_VECTOR(15 downto 0);
     signal mac_reset : STD_LOGIC;
 
     signal uweight_addr : STD_LOGIC_VECTOR(15 downto 0);
@@ -103,7 +106,12 @@ begin
 
                     when LOAD_BIAS =>
                         null;
-
+                    when ACTIVATE =>
+                        if signed(mac_accumulated) < 0 then
+                            relu_reg <= (others => '0');
+                        else
+                            relu_reg <= mac_accumulated;
+                        end if;
                     when others =>
                         null;
                 end case;
@@ -138,8 +146,12 @@ begin
                 end if;
 
             when LOAD_BIAS =>
+                state_next <= ACTIVATE;
+            when ACTIVATE =>
+                state_next <= WRITE_RESULT;
+            when WRITE_RESULT =>
                 state_next <= IDLE;
-
+          
             when others =>
                 state_next <= IDLE;
         end case;
@@ -148,8 +160,10 @@ begin
     rom_data_valid <= '1' when read_valid = "10" else '0';
 
     mac_opcode <= '1' when state_reg = LOAD_BIAS else '0';
+    
+    write_en <= '1' when state_reg = WRITE_RESULT else '0';
 
     busy <= '0' when state_reg = IDLE else '1';
-    done <= '1' when state_reg = LOAD_BIAS else '0';
+    done <= '1' when state_reg = WRITE_RESULT else '0';
 
 end Behavioral;
