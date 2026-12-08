@@ -12,6 +12,8 @@ architecture Testbench of neuron_ctrl_tb is
 
     signal bias_t : STD_LOGIC_VECTOR(31 downto 0) := x"FFFFFFFA";
     signal weight_addr_t : STD_LOGIC_VECTOR(15 downto 0) := x"0000";
+    signal image_addr_t : STD_LOGIC_VECTOR(17 downto 0) := (others => '0');
+    signal relu_t : STD_LOGIC_VECTOR(15 downto 0);
 
 begin
 
@@ -21,6 +23,8 @@ begin
             reset => reset_t,
             mac_bias => bias_t,
             weight_base_addr => weight_addr_t,
+            image_base_addr => image_addr_t,
+            relu_result => relu_t,
             start => start_t,
             busy => busy_t,
             done => done_t
@@ -49,6 +53,10 @@ begin
         start_t <= '0';
 
         wait until done_t = '1';
+        wait for 1 ns;
+        assert relu_t = x"01B3"
+            report "FAIL: neuron 0 is wrong, expected 01B3 (435)"
+            severity error;
         wait until rising_edge(clk_t);
         wait for 1 ns;
 
