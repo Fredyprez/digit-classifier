@@ -9,6 +9,7 @@ entity neuron_ctrl is
         clk, reset       : in  STD_LOGIC;
         mac_bias             : in  STD_LOGIC_VECTOR(31 downto 0);
         weight_base_addr : in  STD_LOGIC_VECTOR(15 downto 0);
+        image_base_addr : in STD_LOGIC_VECTOR(17 downto 0);
         relu_result      : out STD_LOGIC_VECTOR(15 downto 0);
         write_en         : out STD_LOGIC;
         busy             : out STD_LOGIC;
@@ -83,7 +84,7 @@ begin
                 case state_reg is
                     when IDLE =>
                         if start = '1' then
-                            px_addr <= (others => '0');
+                            px_addr <= image_base_addr;
                             uweight_addr <= weight_base_addr;
                             weight_count <= (others => '0');
                             read_valid <= "00";
@@ -160,6 +161,7 @@ begin
     rom_data_valid <= '1' when read_valid = "10" else '0';
 
     mac_opcode <= '1' when state_reg = LOAD_BIAS else '0';
+    relu_result <= relu_reg;
     
     write_en <= '1' when state_reg = WRITE_RESULT else '0';
 
