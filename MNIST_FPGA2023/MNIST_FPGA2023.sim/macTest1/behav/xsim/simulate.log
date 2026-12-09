@@ -1,0 +1,6 @@
+Time resolution is 1 ps
+Note: Result = -230
+Time: 50 ns  Iteration: 1  Process: /mac_tb/line__70  File: C:/Users/samue/OneDrive/Documents/GitHub/digit-classifier/MNIST_FPGA/MNIST_FPGA.srcs/macTest1/new/mac_tb.vhd
+Failure: complete
+Time: 50 ns  Iteration: 1  Process: /mac_tb/line__70  File: C:/Users/samue/OneDrive/Documents/GitHub/digit-classifier/MNIST_FPGA/MNIST_FPGA.srcs/macTest1/new/mac_tb.vhd
+$finish called at time : 50 ns : File "C:/Users/samue/OneDrive/Documents/GitHub/digit-classifier/MNIST_FPGA/MNIST_FPGA.srcs/macTest1/new/mac_tb.vhd" Line 102

@@ -1,0 +1,2 @@
+w2_blk_rom.v,verilog,xil_defaultlib,../../../../MNIST_FPGA2023.gen/sources_1/ip/w2_blk_rom/sim/w2_blk_rom.v,
+glbl.v,Verilog,xil_defaultlib,glbl.v

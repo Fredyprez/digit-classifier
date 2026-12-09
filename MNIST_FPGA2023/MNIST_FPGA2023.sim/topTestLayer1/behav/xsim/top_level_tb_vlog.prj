@@ -1,0 +1,14 @@
+# compile verilog/system verilog design source files
+verilog xil_defaultlib  \
+"../../../../MNIST_FPGA2023.gen/sources_1/ip/px_blk_rom/sim/px_blk_rom.v" \
+"../../../../MNIST_FPGA2023.gen/sources_1/ip/w1_blk_rom/sim/w1_blk_rom.v" \
+"../../../../MNIST_FPGA2023.gen/sources_1/ip/b2_blk_rom/sim/b2_blk_rom.v" \
+"../../../../MNIST_FPGA2023.gen/sources_1/ip/w2_blk_rom/sim/w2_blk_rom.v" \
+"../../../../MNIST_FPGA2023.gen/sources_1/ip/in1_blk_ram/sim/in1_blk_ram.v" \
+"../../../../MNIST_FPGA2023.gen/sources_1/ip/b1_blk_rom/sim/b1_blk_rom.v" \
+
+# compile glbl module
+verilog xil_defaultlib "glbl.v"
+
+# Do not sort compile order
+nosort

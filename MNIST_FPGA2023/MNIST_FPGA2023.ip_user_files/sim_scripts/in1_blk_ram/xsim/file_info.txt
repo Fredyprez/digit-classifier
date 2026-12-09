@@ -1,0 +1,2 @@
+in1_blk_ram.v,verilog,xil_defaultlib,../../../../MNIST_FPGA2023.gen/sources_1/ip/in1_blk_ram/sim/in1_blk_ram.v,
+glbl.v,Verilog,xil_defaultlib,glbl.v
