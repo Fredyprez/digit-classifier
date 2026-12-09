@@ -12,7 +12,7 @@ architecture Behavioral of top_level_tb is
     signal clk         : STD_LOGIC := '0';
     signal reset       : STD_LOGIC := '1';
     signal start       : STD_LOGIC := '0';
-    signal image_index : STD_LOGIC_VECTOR(7 downto 0) := x"09";
+    signal image_index : STD_LOGIC_VECTOR(7 downto 0) := x"00";
 
     signal busy  : STD_LOGIC;
     signal done  : STD_LOGIC;
