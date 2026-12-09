@@ -5,13 +5,14 @@ use IEEE.NUMERIC_STD.ALL;
 
 entity top_level is
     Port (
-        clk         : in  STD_LOGIC;
-        reset       : in  STD_LOGIC;
-        start       : in  STD_LOGIC;
-        image_index : in  STD_LOGIC_VECTOR(7 downto 0);
-        busy        : out STD_LOGIC;
-        done        : out STD_LOGIC;
-        digit       : out STD_LOGIC_VECTOR(3 downto 0)
+        clk          : in  STD_LOGIC;
+        reset        : in  STD_LOGIC;
+        start        : in  STD_LOGIC;
+        image_index  : in  STD_LOGIC_VECTOR(7 downto 0);
+        busy         : out STD_LOGIC;
+        done         : out STD_LOGIC;
+        digit        : out STD_LOGIC_VECTOR(3 downto 0);
+        result_valid : out STD_LOGIC
     );
 end top_level;
 
@@ -21,6 +22,11 @@ architecture Behavioral of top_level is
     -- Pixel ROM address
     ----------------------------------------------------------------
     signal px_base_addr : STD_LOGIC_VECTOR(17 downto 0);
+
+    ----------------------------------------------------------------
+    -- Result valid register
+    ----------------------------------------------------------------
+    signal result_valid_reg : STD_LOGIC;
 
     ----------------------------------------------------------------
     -- Top-level FSM
@@ -145,14 +151,6 @@ begin
 
     ----------------------------------------------------------------
     -- Intermediate RAM write enables
-    --
-    -- RAM0:
-    --   Port A = neuron 0
-    --   Port B = neuron 1
-    --
-    -- RAM1:
-    --   Port A = neuron 2
-    --   Port B = neuron 3
     ----------------------------------------------------------------
     ram0_wea(0) <= neuron_write_en(0);
     ram0_web(0) <= neuron_write_en(1);
@@ -198,13 +196,6 @@ begin
 
     ----------------------------------------------------------------
     -- RAM address selection
-    --
-    -- During Layer 1:
-    --   Port A address = group_count * 2
-    --   Port B address = group_count * 2 + 1
-    --
-    -- During Layer 2:
-    --   Both ports receive the decoded hidden activation address.
     ----------------------------------------------------------------
     process(state_reg, group_count, hidden_address)
 
@@ -238,12 +229,6 @@ begin
 
     ----------------------------------------------------------------
     -- Layer 2 hidden activation data mux
-    --
-    -- hidden_address(1 downto 0):
-    --   00 = RAM0 Port A
-    --   01 = RAM0 Port B
-    --   10 = RAM1 Port A
-    --   11 = RAM1 Port B
     ----------------------------------------------------------------
     process(
         hidden_address,
@@ -383,11 +368,12 @@ begin
 
             if reset = '1' then
 
-                state_reg    <= IDLE;
-                group_count  <= (others => '0');
-                bias_index   <= (others => '0');
-                b1_addr      <= (others => '0');
-                px_base_addr <= (others => '0');
+                state_reg        <= IDLE;
+                group_count      <= (others => '0');
+                bias_index       <= (others => '0');
+                b1_addr          <= (others => '0');
+                px_base_addr     <= (others => '0');
+                result_valid_reg <= '0';
 
             else
 
@@ -401,6 +387,8 @@ begin
                     when IDLE =>
 
                         if start = '1' then
+
+                            result_valid_reg <= '0';
 
                             px_base_addr <= std_logic_vector(
                                 to_unsigned(
@@ -484,7 +472,10 @@ begin
                         null;
 
                     when WAIT_LAYER2 =>
-                        null;
+
+                        if layer2_done = '1' then
+                            result_valid_reg <= '1';
+                        end if;
 
                     when FINISH =>
                         null;
@@ -508,5 +499,7 @@ begin
     done <= '1' when state_reg = FINISH else '0';
 
     digit <= predicted_digit;
+
+    result_valid <= result_valid_reg;
 
 end Behavioral;

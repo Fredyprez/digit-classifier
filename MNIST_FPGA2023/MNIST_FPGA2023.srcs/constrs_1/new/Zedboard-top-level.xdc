@@ -46,7 +46,7 @@ create_clock -period 10.000 -name sys_clk [get_ports {clk}]
 
 # ----------------------------------------------------------------------------
 # JA Pmod - Bank 13 (UNUSED)
-# ----------------------------------------------------------------------------
+# --------------------------------------------------------------------------
 #set_property PACKAGE_PIN Y11  [get_ports {JA1}]
 #set_property PACKAGE_PIN AA8  [get_ports {JA10}]
 #set_property PACKAGE_PIN AA11 [get_ports {JA2}]
@@ -143,9 +143,11 @@ set_property PACKAGE_PIN U21 [get_ports {digit[3]}]  ; # LD3
 
 # LD4 and LD5 unused
 
+set_property PACKAGE_PIN W22 [get_ports {done}]
+
 # Inference status indicators
 set_property PACKAGE_PIN U19 [get_ports {busy}]      ; # LD6
-set_property PACKAGE_PIN U14 [get_ports {done}]      ; # LD7
+set_property PACKAGE_PIN U14 [get_ports {result_valid}]      ; # LD7
 
 # ----------------------------------------------------------------------------
 # VGA Output - Bank 33 (UNUSED)
