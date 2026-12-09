@@ -2,7 +2,8 @@
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 use IEEE.NUMERIC_STD.ALL;
-
+use IEEE.STD_LOGIC_TEXTIO.ALL;
+use STD.TEXTIO.ALL;
 entity top_level is
     Port (
         clk         : in  STD_LOGIC;
@@ -103,6 +104,25 @@ architecture Behavioral of top_level is
     signal logit_valid : STD_LOGIC;
 
     signal predicted_digit : STD_LOGIC_VECTOR(3 downto 0);
+    
+    --Reads labels.mem so LED 6 can light if it matches
+    type label_rom_type is array (0 to 255) of STD_LOGIC_VECTOR(3 downto 0);
+
+    impure function load_labels(file_name : string) return label_rom_type is
+        file label_file : text open read_mode is file_name;
+        variable l      : line;
+        variable rom    : label_rom_type;
+    begin
+        for i in rom'range loop
+            readline(label_file, l);
+            hread(l, rom(i));
+        end loop;
+        return rom;
+    end function;
+
+    constant LABELS : label_rom_type := load_labels("labels.mem");
+
+    signal valid_reg : STD_LOGIC;
 
 begin
 
@@ -388,6 +408,7 @@ begin
                 bias_index   <= (others => '0');
                 b1_addr      <= (others => '0');
                 px_base_addr <= (others => '0');
+                valid_reg <= '0';
 
             else
 
@@ -402,6 +423,7 @@ begin
 
                         if start = '1' then
 
+                            valid_reg <= '0';
                             px_base_addr <= std_logic_vector(
                                 to_unsigned(
                                     to_integer(unsigned(image_index)) * 784,
@@ -487,7 +509,7 @@ begin
                         null;
 
                     when FINISH =>
-                        null;
+                        valid_reg <= '1';
 
                     when others =>
                         null;
@@ -503,9 +525,9 @@ begin
     ----------------------------------------------------------------
     -- Top-level outputs
     ----------------------------------------------------------------
-    busy <= '0' when state_reg = IDLE or state_reg = FINISH else '1';
+    busy <= '1' when valid_reg = '1' and predicted_digit = LABELS(to_integer(unsigned(image_index)))else '0';
 
-    done <= '1' when state_reg = FINISH else '0';
+    done <= valid_reg;
 
     digit <= predicted_digit;
 
